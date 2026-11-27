@@ -16,7 +16,8 @@ int main(){
     camera cam;
     cam.aspect_ratio = 16.0/9.0;
     cam.i_width = 400;
-    cam.samples_per_pixel = 100;
+    cam.samples_per_pixel = 10;
+    cam.max_depth = 50;
     cam.render(world);
 
 

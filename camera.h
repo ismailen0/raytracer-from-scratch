@@ -5,6 +5,7 @@
 
 class camera {
   public:
+    int max_depth = 10;
     double aspect_ratio = 1.0; 
     int    i_width  = 100;
     int    samples_per_pixel = 10;  // antialiasing samples per pixel
@@ -17,7 +18,7 @@ class camera {
                 color pixel_color(0,0,0);
                 for (int sample = 0; sample < samples_per_pixel; sample++) {
                     ray r = get_ray(i, j);
-                    pixel_color += ray_color(r, world);
+                    pixel_color += ray_color(r, world, max_depth);
                 }
                 write_color(std::cout, pixel_samples_scale * pixel_color);
             }
@@ -77,9 +78,13 @@ class camera {
     vec3 sample_square() const {
         return vec3(random_double() - 0.5, random_double() - 0.5, 0);
     }
-    color ray_color(const ray& r, const hittable& world) {
-        if (auto rec = world.hit(r, interval(0, infinity))) {
-            return 0.5 * (rec->normal + color(1,1,1));
+    color ray_color(const ray& r, const hittable& world, int depth) {
+        if (depth <= 0) {
+            return color(0,0,0);
+        }
+        if (auto rec = world.hit(r, interval(0.001, infinity))) {
+            vec3 direction = random_on_hemisphere(rec->normal);
+            return 0.5 * ray_color(ray(rec->p, direction), world, depth - 1);
         }
 
         vec3 unit_direction = unit_vector(r.direction());

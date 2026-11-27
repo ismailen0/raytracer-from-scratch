@@ -47,7 +47,11 @@ class vec3 {
         }
         static vec3 random(double min, double max) {
             return vec3(random_double(min,max), random_double(min,max), random_double(min,max));
-        } 
+        }
+        bool near_zero() const {
+            auto s = 1e-8;
+        return (std::fabs(e[0]) < s) && (std::fabs(e[1]) < s) && (std::fabs(e[2]) < s);
+    } 
 };
 
 using point3 = vec3;
@@ -103,5 +107,9 @@ inline vec3 random_on_hemisphere(const vec3& normal) {
         return in_unit_sphere;
     else
         return -in_unit_sphere;
+}
+
+inline vec3 reflect(const vec3& v, const vec3& n) {
+    return v - 2*dot(v,n)*n;
 }
 #endif

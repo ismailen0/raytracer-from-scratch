@@ -2,7 +2,7 @@
 #define CAMERA_H
 
 #include "hittable.h"
-
+#include "material.h"
 class camera {
   public:
     int max_depth = 10;
@@ -83,8 +83,12 @@ class camera {
             return color(0,0,0);
         }
         if (auto rec = world.hit(r, interval(0.001, infinity))) {
-            vec3 direction = random_on_hemisphere(rec->normal);
-            return 0.5 * ray_color(ray(rec->p, direction), world, depth - 1);
+            ray scattered;
+            color attenuation;
+            if(rec->mat_ptr->scatter(r, *rec, attenuation, scattered)) {
+                return attenuation * ray_color(scattered, world, depth-1);
+            }
+            return color(0,0,0);
         }
 
         vec3 unit_direction = unit_vector(r.direction());

@@ -15,6 +15,8 @@ class camera {
     point3 lookat   = point3(0,0,-1);  
     vec3   vup      = vec3(0,1,0);    
 
+    ray pick_ray(int i, int j) const { return get_ray(i, j); }
+
     color get_pixel(int i, int j, const hittable& world) {
             color pixel_color(0,0,0);
             for (int sample = 0; sample < samples_per_pixel; sample++) {

@@ -4,9 +4,8 @@
 #include <optional>
 #include "common.h"
 
-// material.h zaten hittable.h'yi include ediyor; burada tekrar include edersek
-// dongusel include olur. hit_record sadece pointer tuttugu icin ileri bildirim yeterli.
 class material;
+class hittable;
 
 struct hit_record{
         point3 p;
@@ -14,7 +13,7 @@ struct hit_record{
         double t;
         bool front_face;
         std::shared_ptr<material> mat_ptr;
-
+        const hittable* object = nullptr;
         void set_face_normal(const ray& r, const vec3& outward_normal) {
             bool front_face = dot(r.direction(), outward_normal) < 0;
             this->front_face = front_face;

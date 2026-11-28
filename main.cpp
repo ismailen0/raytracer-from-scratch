@@ -70,13 +70,31 @@ int main(){
 
     vec3 dir0 = unit_vector(cam.lookat - cam.lookfrom);
     double pitch = std::asin(dir0.y());
-    double yaw   = std::atan2(dir0.x(), -dir0.z()); 
+    double yaw   = std::atan2(dir0.x(), -dir0.z());
+    
+    const hittable* selected = nullptr;
     while(isRunning) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             ImGui_ImplSDL3_ProcessEvent(&event);
             if (event.type == SDL_EVENT_QUIT) isRunning = false;
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_ESCAPE) isRunning = false;
+
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN &&
+                event.button.button == SDL_BUTTON_LEFT &&
+                !ImGui::GetIO().WantCaptureMouse) {         
+
+                int win_w, win_h;
+                SDL_GetWindowSize(window, &win_w, &win_h);
+
+                int i = static_cast<int>(event.button.x * cam.i_width  / win_w);
+                int j = static_cast<int>(event.button.y * cam.i_height / win_h);
+                i = std::clamp(i, 0, cam.i_width  - 1);
+                j = std::clamp(j, 0, cam.i_height - 1);
+
+                auto rec = world.hit(cam.pick_ray(i, j), interval(0.001, infinity));
+                selected = rec ? rec->object : nullptr;      
+            }
         }
         const bool* keys = SDL_GetKeyboardState(nullptr);
         bool changed = false;
@@ -134,6 +152,14 @@ int main(){
 
         double fov_min = 20.0, fov_max = 120.0;
         if (ImGui::SliderScalar("fov", ImGuiDataType_Double, &cam.vfov, &fov_min, &fov_max)) changed = true;
+        ImGui::Separator();
+        int selected_index = -1;
+        for (int k = 0; k < (int)world.objects.size(); k++)
+            if (world.objects[k].get() == selected) selected_index = k;
+
+        if (selected_index >= 0) ImGui::Text("selected: object %d", selected_index);
+        else                     ImGui::Text("selected: none");
+
         ImGui::End();
         ImGui::Render();
 

@@ -12,10 +12,12 @@ struct hit_record{
         point3 p;
         vec3 normal;
         double t;
+        bool front_face;
         std::shared_ptr<material> mat_ptr;
 
         void set_face_normal(const ray& r, const vec3& outward_normal) {
             bool front_face = dot(r.direction(), outward_normal) < 0;
+            this->front_face = front_face;
             normal = front_face ? outward_normal : -outward_normal;
         }
 };

@@ -16,17 +16,27 @@ int main(){
 
     hittable_list world;
 
-    auto material_ground = make_shared<lambertian>(color(0.5, 0.5, 0.5));
-    auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
-    auto material_left   = make_shared<dielectric>(1.50);
-    auto material_bubble = make_shared<dielectric>(1.00 / 1.50);
-    auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2), 0.1);
+    auto mat_ground = make_shared<metal>(color(0.45, 0.45, 0.48), 0.2);
+    world.add(make_shared<sphere>(point3(0, -1000, 0), 1000, mat_ground));
 
-    world.add(make_shared<sphere>(point3( 0.0, -100.5, -1.0), 100.0, material_ground));
-    world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_center));
-    world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.5, material_left));
-    world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.4, material_bubble));
-    world.add(make_shared<sphere>(point3( 1.0,    0.0, -1.0),   0.5, material_right));
+    auto mat_clay  = make_shared<lambertian>(color(0.80, 0.30, 0.20));
+    auto mat_glass = make_shared<dielectric>(1.50);
+    auto mat_air   = make_shared<dielectric>(1.00 / 1.50);
+    auto mat_gold  = make_shared<metal>(color(0.90, 0.70, 0.35), 0.02);
+    world.add(make_shared<sphere>(point3(-2.2, 1.0, 0.0), 1.0, mat_clay));
+    world.add(make_shared<sphere>(point3( 0.0, 1.0, 0.0), 1.0, mat_glass));
+    world.add(make_shared<sphere>(point3( 0.0, 1.0, 0.0), 0.92, mat_air));   
+    world.add(make_shared<sphere>(point3( 2.2, 1.0, 0.0), 1.0, mat_gold));
+
+    world.add(make_shared<sphere>(point3(-2.6, 0.30, 2.0), 0.30, make_shared<lambertian>(color(0.15, 0.45, 0.85))));
+    world.add(make_shared<sphere>(point3(-1.6, 0.25, 2.5), 0.25, make_shared<metal>(color(0.85, 0.85, 0.90), 0.0)));
+    world.add(make_shared<sphere>(point3(-0.6, 0.30, 2.8), 0.30, make_shared<lambertian>(color(0.95, 0.75, 0.15))));
+    world.add(make_shared<sphere>(point3( 0.6, 0.30, 2.8), 0.30, make_shared<dielectric>(1.50)));
+    world.add(make_shared<sphere>(point3( 1.6, 0.25, 2.5), 0.25, make_shared<lambertian>(color(0.20, 0.70, 0.35))));
+    world.add(make_shared<sphere>(point3( 2.6, 0.30, 2.0), 0.30, make_shared<metal>(color(0.80, 0.35, 0.60), 0.15)));
+
+    world.add(make_shared<sphere>(point3(-1.15, 0.6, -2.0), 0.6, make_shared<metal>(color(0.30, 0.75, 0.75), 0.25)));
+    world.add(make_shared<sphere>(point3( 1.15, 0.6, -2.0), 0.6, make_shared<lambertian>(color(0.90, 0.90, 0.90))));
 
     camera cam;
     cam.aspect_ratio = 16.0/9.0;
@@ -34,9 +44,9 @@ int main(){
     cam.samples_per_pixel = 2;
     cam.max_depth = 50;
 
-    cam.vfov     = 20;
-    cam.lookfrom = point3(-2,2,1);
-    cam.lookat   = point3(0,0,-1);
+    cam.vfov     = 35;
+    cam.lookfrom = point3(0, 1.8, 7.5);
+    cam.lookat   = point3(0, 0.8, 0);
     cam.vup      = vec3(0,1,0);
 
     if (!SDL_Init(SDL_INIT_VIDEO)) {

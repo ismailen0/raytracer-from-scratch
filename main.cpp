@@ -157,8 +157,100 @@ int main(){
         for (int k = 0; k < (int)world.objects.size(); k++)
             if (world.objects[k].get() == selected) selected_index = k;
 
-        if (selected_index >= 0) ImGui::Text("selected: object %d", selected_index);
-        else                     ImGui::Text("selected: none");
+        if (selected_index >= 0){
+
+            
+            std::string label = "object " + std::to_string(selected_index);
+            if(auto selected_sphere = std::dynamic_pointer_cast<sphere>(world.objects[selected_index])) {
+                if (auto lambertian_material = std::dynamic_pointer_cast<lambertian>(selected_sphere->mat_ptr)) {
+                    label += " (lambertian)";
+                } else if (auto metal_material = std::dynamic_pointer_cast<metal>(selected_sphere->mat_ptr)) {
+                    label += " (metal)";
+                } else if (auto dielectric_material = std::dynamic_pointer_cast<dielectric>(selected_sphere->mat_ptr)) {
+                    label += " (dielectric)";
+                }else {
+                    label += " (unknown material)";
+                }
+            }
+            ImGui::Text("%s", label.c_str());
+            ImGui::Text("selected: object %d", selected_index);
+            auto selected_sphere = std::dynamic_pointer_cast<sphere>(world.objects[selected_index]);
+            if (selected_sphere) {
+                double radius = selected_sphere->radius;
+                double rmin = 0.0, rmax = 5.0;
+                if (ImGui::SliderScalar("radius", ImGuiDataType_Double, &radius, &rmin, &rmax)) {
+                    selected_sphere->radius = std::fmax(0, radius);
+                    changed = true;
+                }
+              
+                double pos[3] = { selected_sphere->center.x(), selected_sphere->center.y(), selected_sphere->center.z() };
+                if (ImGui::DragScalarN("position", ImGuiDataType_Double, pos, 3, 0.1f)) {
+                    selected_sphere->center = point3(pos[0], pos[1], pos[2]);
+                    changed = true;
+                }
+
+                // color prop
+                auto selected_material = selected_sphere->mat_ptr;
+                if (auto lambertian_material = std::dynamic_pointer_cast<lambertian>(selected_material)) {
+                    float col[3] = { static_cast<float>(lambertian_material->albedo.x()),
+                                     static_cast<float>(lambertian_material->albedo.y()),
+                                     static_cast<float>(lambertian_material->albedo.z()) };
+                    if (ImGui::ColorEdit3("albedo", col)) {
+                        color new_color(col[0], col[1], col[2]);
+                        lambertian_material->albedo = new_color;
+                        changed = true;
+                    }
+                }
+                if (auto metal_material = std::dynamic_pointer_cast<metal>(selected_material)) {
+                    float col[3] = { static_cast<float>(metal_material->albedo.x()),
+                                     static_cast<float>(metal_material->albedo.y()),
+                                     static_cast<float>(metal_material->albedo.z()) };
+                    if (ImGui::ColorEdit3("albedo", col)) {
+                        color new_color(col[0], col[1], col[2]);
+                        metal_material->albedo = new_color;
+                        changed = true;
+                    }
+                    double fuzz = metal_material->fuzz;
+                    double fmin = 0.0, fmax = 1.0;
+                    if (ImGui::SliderScalar("fuzz", ImGuiDataType_Double, &fuzz, &fmin, &fmax)) {
+                        metal_material->fuzz = std::clamp(fuzz, 0.0, 1.0);
+                        changed = true;
+                    }
+                }
+                if (auto dielectric_material = std::dynamic_pointer_cast<dielectric>(selected_material)) {
+                    double ri = dielectric_material->refraction_index;
+                    double rmin = 1.0, rmax = 2.5;
+                    if (ImGui::SliderScalar("refraction index", ImGuiDataType_Double, &ri, &rmin, &rmax)) {
+                        dielectric_material->refraction_index = std::clamp(ri, 1.0, 2.5);
+                        changed = true;
+                    }
+                }
+                
+                if (ImGui::Button("Delete Object")) {
+                    // ground cannot be deleted
+                    if(selected_index!=0){
+                        world.objects.erase(world.objects.begin() + selected_index);
+                        selected = nullptr;
+                        changed = true;
+                    } 
+
+                }
+
+              
+            }
+
+        } 
+        else                     ImGui::Text("selected: sky");
+
+        
+        if (ImGui::Button("Add Sphere")) {
+                    auto new_material = make_shared<lambertian>(color(0.5, 0.5, 0.5));
+                    auto new_sphere = make_shared<sphere>(point3(0.0, 0.0, -1.0), 0.5, new_material);
+                    world.add(new_sphere);
+                    selected = new_sphere.get();
+                    changed = true;
+        }
+
 
         ImGui::End();
         ImGui::Render();

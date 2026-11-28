@@ -5,11 +5,11 @@
 #include <optional>
 #include "material.h"
 class sphere : public hittable {
-private:
+public:
     point3 center;
     double radius;
     shared_ptr<material> mat_ptr;
-public:
+
         sphere(const point3& center, double radius, shared_ptr<material> mat_ptr) : center(center), radius(std::fmax(0,radius)), mat_ptr(mat_ptr) {}
         std::optional<hit_record> hit(const ray& r, interval ray_t) const override {
                 if(radius <= 0) return std::nullopt;
@@ -37,6 +37,7 @@ public:
                 vec3 outward_normal = (hr.p-this->center)/radius;
                 hr.set_face_normal(r,outward_normal);
                 hr.mat_ptr = this->mat_ptr;
+                hr.object = this;
                 return hr;
         }
 

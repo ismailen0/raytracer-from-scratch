@@ -1,6 +1,3 @@
-#!/bin/zsh
-# Derle ve çalıştır (SDL3 penceresi açar).
-# Kullanım: ./run.sh
 set -e
 cd "$(dirname "$0")"
 
